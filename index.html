@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLAS: What does a shoot slot cost?</title>
+<style>
+  :root{
+    --navy:#0B0B0B; --accent:#B4975A; --gold:#B4975A; --gold-d:#8C6F38; --light:#F1EEE6; --line:#E4DFD3; --grey:#6E6A60; --bg:#F4F2EC;
+    --c-laun:#2B2B2B; --c-gist:#7A6A3A; --c-perd:#9A8A55; --c-matur:#B4975A; --c-flug:#C7A24A; --c-bila:#6B6250; --c-film:#8A5A3B; --c-annad:#9C978A;
+    --ok:#B4975A; --bad:#8B2E2E;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,-apple-system,"Segoe UI",sans-serif;color:#161616;background:var(--bg);line-height:1.5}
+  header{background:transparent;color:var(--navy);max-width:1240px;margin:0 auto;padding:34px 20px 4px}
+  header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;display:inline-block;padding-bottom:12px;border-bottom:3px solid var(--gold)}
+  header p{margin:14px 0 0;color:var(--grey);font-size:13.5px;max-width:760px}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(340px,1fr) minmax(420px,1.25fr);gap:20px;align-items:start}
+  @media(max-width:920px){.wrap{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px 20px;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:18px}
+  .card h2{margin:0 0 14px;font-size:14px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:1.1px;padding-bottom:9px;border-bottom:2px solid var(--gold);display:inline-block}
+  label{font-size:13px}
+  .daybox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .daybox input[type=number]{width:60px;font-size:18px;font-weight:700;color:var(--navy);border:1px solid var(--line);border-radius:8px;padding:5px 7px;text-align:center}
+  input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+  .grp{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);font-weight:700;margin:12px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+  .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:20px;margin-left:6px;vertical-align:middle}
+  .tag.hofn{background:#efe7d3;color:#7a5f1f}
+  .tag.isl{background:#eceae3;color:#4a463c}
+  .tag.abroad{background:#e6d9be;color:#6a4a12}
+  .tag.always{background:#1b1b1b;color:#d9c48f}
+  .prow{display:grid;grid-template-columns:20px 1fr auto;gap:8px;align-items:center;padding:4px 2px;border-radius:6px}
+  .prow:hover{background:var(--light)}
+  .prow .nm{font-size:13.5px}
+  .rate{width:96px;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;text-align:right}
+  .mrow{display:grid;align-items:center;gap:4px;padding:3px 0;border-radius:6px}
+  .mrow:hover{background:var(--light)}
+  .mhead{color:var(--accent);font-size:10px;text-transform:uppercase;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px;margin-top:2px}
+  .mc{text-align:center}
+  .mc input{margin:0;cursor:pointer}
+  .mnm{font-size:12.5px}
+  .mnm small{color:var(--grey);font-size:10px}
+  .mrateCell{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+  .mrateCell input{width:88px;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;text-align:right}
+  details.assump summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:14px;margin-bottom:6px}
+  .arow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}
+  .arow input{width:120px;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;text-align:right}
+  .total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .total .big{font-size:36px;font-weight:800;color:var(--navy);line-height:1;letter-spacing:-.5px}
+  .total .per{font-size:13px;color:var(--grey)}
+  .budget{margin-top:14px}
+  .bar{height:26px;border-radius:7px;background:#e7ebf1;overflow:hidden;display:flex;margin:6px 0}
+  .bar > span{display:block;height:100%}
+  .bmeta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--grey)}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .kpi{background:var(--light);border-radius:10px;padding:10px;text-align:center}
+  .kpi b{display:block;font-size:19px;color:var(--navy)}
+  .kpi span{font-size:11px;color:var(--grey)}
+  .banner{border-radius:8px;padding:9px 12px;font-size:13px;margin:10px 0}
+  .banner.warn{background:#fff5e0;border:1px solid #e9cf9a;color:#7a5200}
+  .banner.bad{background:#fde8ea;border:1px solid #e7b3b9;color:#8a1220}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--navy);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  .brkrow{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;margin:5px 0;font-size:12.5px}
+  .brkbar{height:14px;border-radius:5px;background:#eef1f6;overflow:hidden}
+  .brkbar span{display:block;height:100%}
+  .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  .muted{color:var(--grey);font-size:12px}
+  .foot{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--grey);font-size:11.5px}
+</style>
+</head>
+<body>
+<div id="gate" style="position:fixed;inset:0;z-index:99999;background:#0B0B0B;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;padding:20px;text-align:center">
+  <div style="color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;font-size:20px;border-bottom:3px solid #B4975A;padding-bottom:10px">OLAS calculator</div>
+  <div style="color:#B4975A;font-size:13px;letter-spacing:.5px;margin-top:6px">Enter password</div>
+  <input id="gatePw" type="password" autocomplete="off" style="font-size:16px;padding:10px 14px;border:1px solid #B4975A;border-radius:6px;background:#151515;color:#fff;text-align:center;width:240px;max-width:80vw">
+  <button id="gateBtn" style="font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;padding:10px 24px;border:none;border-radius:6px;background:#B4975A;color:#0B0B0B;cursor:pointer">Unlock</button>
+  <div id="gateErr" style="color:#e0788a;font-size:13px;min-height:18px"></div>
+</div>
+<script>
+(function(){
+  var g=document.getElementById('gate'),inp=document.getElementById('gatePw'),btn=document.getElementById('gateBtn'),err=document.getElementById('gateErr');
+  function go(){ if(inp.value==='joanofarc'){ g.style.display='none'; } else { err.textContent='Wrong password, try again.'; inp.value=''; inp.focus(); } }
+  btn.addEventListener('click',go);
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  window.addEventListener('load',function(){ inp.focus(); });
+})();
+</script>
+<header>
+  <h1>OLAS: What does one shoot slot cost?</h1>
+  <p>Tick the people you want for each slot, set the number of shoot days, and see the knock-on cost and what's left of the budget.</p>
+</header>
+<div style="max-width:1240px;margin:12px auto 0;padding:0 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+  <div style="display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--gold);border-radius:12px;padding:10px 16px">
+    <span style="font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;font-size:13px">Total budget (ISK)</span>
+    <input type="number" id="a_budget" value="15007516" style="width:150px;font-size:16px;font-weight:700;color:var(--navy);border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-align:right">
+  </div>
+  <div id="adminBar" style="flex:1;min-width:300px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:2px solid var(--accent);border-radius:12px;padding:12px 16px">
+    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0">
+      <input type="checkbox" id="useAdmin" style="width:18px;height:18px;cursor:pointer">
+      <span style="font-weight:700;color:var(--navy)">Use contingency</span>
+    </label>
+    <input type="number" id="a_contingency" value="10000000" style="width:130px;font-size:14px;font-weight:700;color:var(--navy);border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-align:right">
+    <span style="color:var(--grey);font-size:12px">ISK</span>
+    <span class="muted" id="adminHint" style="margin-left:auto"></span>
+  </div>
+</div>
+<div class="wrap">
+  <div>
+    <div class="card">
+      <h2>Shoot slots</h2>
+      <div class="daybox">
+        <input type="number" id="nslots" min="1" max="12" value="1">
+        <span class="muted">number of shoot slots, set each length below (can differ)</span>
+      </div>
+      <div id="slotList" style="margin-top:12px"></div>
+      <div class="muted" id="cookState" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Crew &amp; Cast</h2>
+      <div class="people" id="people"></div>
+    </div>
+
+    <div class="card">
+      <h2>Other per slot</h2>
+      <div id="extras"></div>
+      <p class="muted">Equipment rental (flat/shoot day), grip (per DATA) and background extras (count × days per slot) are computed automatically, set the rates under “Assumptions” and the extras next to each slot. Reference from the cost report: camera ~7.5m · grip ~4.0m · sound ~2.9m · animals/horses ~1.86m ISK.</p>
+    </div>
+
+    <div class="card">
+      <details class="assump">
+        <summary>Assumptions (adjust)</summary>
+        <div class="arow"><span>Travel + prep days per crew/slot (non-Höfn)</span><input type="number" id="a_travprep" value="2"></div>
+        <div class="arow" style="color:var(--grey);font-size:11.5px"><span>Hilmar &amp; Rikki travel: set per person (default 2/slot) in the Crew list</span><span></span></div>
+        <div class="arow"><span>Extra work days per shoot day (production)</span><input type="number" id="a_coord" value="3"></div>
+        <div class="arow"><span>Per diem per person/day (ISK)</span><input type="number" id="a_perdiem" value="8000"></div>
+        <div class="arow"><span>Cook if group (crew + cast) exceeds (people)</span><input type="number" id="a_cookmax" value="10"></div>
+        <div class="arow"><span>Cook per day (ISK)</span><input type="number" id="a_cookday" value="75000"></div>
+        <div class="arow"><span>Meals per day</span><input type="number" id="a_meals" value="2"></div>
+        <div class="arow"><span>Food per meal/person (ISK)</span><input type="number" id="a_food" value="3000"></div>
+        <div class="arow"><span>Accommodation per person/night (ISK)</span><input type="number" id="a_acc" value="20000"></div>
+        <div class="arow"><span>Extra nights (beyond a person's days)</span><input type="number" id="a_extra" value="1"></div>
+        <div class="arow"><span>Rental car per slot (ISK), 1 per 2 non-Höfn</span><input type="number" id="a_car" value="200000"></div>
+        <div class="arow"><span>Fuel per car/day (ISK)</span><input type="number" id="a_fuel" value="8000"></div>
+        <div class="arow"><span>Grip rental per day (ISK), per DATA (Verðmæti)</span><input type="number" id="a_grip" value="20400"></div>
+        <div class="arow"><span>Equipment rental per shoot day (ISK), flat</span><input type="number" id="a_equip" value="100000"></div>
+        <div class="arow"><span>Background extra per day (ISK)</span><input type="number" id="a_extrapay" value="30000"></div>
+        <div class="arow"><span>Film shipping to Sweden per slot (ISK)</span><input type="number" id="a_film" value="180000"></div>
+      </details>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Cost (all slots)</h2>
+      <div class="total"><div class="big" id="totalKr">0 ISK</div><div class="per" id="perDay"></div></div>
+      <div class="muted" id="slotCosts" style="margin-top:4px"></div>
+      <div id="banners"></div>
+      <div class="budget">
+        <div class="bmeta"><span>Used of shoot-slot budget (after wrap)</span><span id="budgetPct"></span></div>
+        <div class="bar" id="budgetBar"></div>
+        <div class="bmeta"><span id="budgetUsed"></span><span id="budgetLeft"></span></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><b id="kSlots">0 ISK</b><span>avg cost per shoot day</span></div>
+        <div class="kpi"><b id="kPeople">0</b><span>people selected</span></div>
+        <div class="kpi"><b id="kCars">0</b><span>rental cars (total)</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Breakdown (all slots)</h2>
+      <div class="brk" id="breakdown"></div>
+    </div>
+
+    <div class="card">
+      <h2>Per person (all slots)</h2>
+      <table id="ppl">
+        <thead><tr><th>Name</th><th>Days</th><th>Wages</th><th>Accom.</th><th>Food/PD</th><th>Flights</th><th>Total</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="muted" id="pplNote"></p>
+    </div>
+  </div>
+</div>
+<div style="max-width:1240px;margin:0 auto;padding:0 20px 4px">
+  <div class="card" style="border:2px solid var(--accent)">
+    <h2>Wrap cost (one-off), set aside before shoot slots</h2>
+    <div id="wraplist"></div>
+    <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
+      <div class="brkrow" style="font-weight:800;color:var(--navy)"><span>Wrap total</span><span></span><span class="amt" id="wrapTotal">0 ISK</span></div>
+      <div class="brkrow"><span>Total remaining budget</span><span></span><span class="amt" id="wrapBudget">0 ISK</span></div>
+      <div class="brkrow" id="adminRow"><span id="adminLabel">Contingency (earmarked)</span><span></span><span class="amt" id="wrapAdmin">0 ISK</span></div>
+      <div class="brkrow" style="font-weight:800;color:var(--ok)"><span id="shootBudgetLabel">Left for shoot slots</span><span></span><span class="amt" id="wrapShootBudget">0 ISK</span></div>
+    </div>
+    <p class="muted">Wrap and art department, grouped by phase. Each line total = days × n × rate. Edit days, n (persons/units) or rate on any line and totals update live. Add or remove lines as needed. The shoot-slot budget bar at the top updates automatically to “budget − wrap”.</p>
+  </div>
+</div>
+<div class="foot">
+  Default figures are based on the July Shoots calculator and the OLAS cost report (day rates and travel costs). Items missing from the files (car rental, fuel, film shipping, equipment) are set as estimates, change them under “Assumptions”. Everything is calculated live.
+</div>
+<div style="max-width:1240px;margin:0 auto;padding:0 20px 40px;text-align:right">
+  <span style="display:inline-block;border-top:2px solid var(--gold);padding-top:8px;color:var(--navy);font-weight:800;text-transform:uppercase;letter-spacing:1px;font-size:13px">Margrét Einarsdóttir</span>
+</div>
+<script>
+const HOFN='hofn', ISL='isl', AB='abroad';
+const P = [
+  // CAST
+  {n:'Ingvar E. Sigurðsson', g:'Cast', b:ISL, r:0, f:50000},
+  {n:'Katrín Halldóra', g:'Cast', b:ISL, r:200000, f:50000},
+  {n:'Siggi (Sigurður Ingvarsson)', g:'Cast', b:ISL, r:0},
+  {n:'Ída Mekkín', g:'Cast', b:ISL, r:80000},
+  {n:'Elín Ósk', g:'Cast', b:HOFN, r:50000},
+  {n:'Stebbi Steph', g:'Cast', b:HOFN, r:180000},
+  {n:'Máney', g:'Cast', b:ISL, r:50000},
+  {n:'Áslákur Ingvarsson', g:'Cast', b:ISL, r:105000},
+  {n:'Þorgils', g:'Cast', b:ISL, r:50000},
+  {n:'Grímur', g:'Cast', b:ISL, r:50000},
+  {n:'Elliott Crosset Hove', g:'Cast', b:AB, r:0, f:120000, principal:true},
+  {n:'Kristine Kujath Thorp', g:'Cast', b:AB, r:0, f:120000, principal:true},
+  {n:'Sarah', g:'Cast', b:AB, r:0, f:102999},
+  // CREW
+  {n:'Hlynur Pálmason (Director)', g:'Crew', b:HOFN, r:0, always:true, free:true},
+  {n:'Hilmar Guðjónsson (AD)', g:'Crew', b:HOFN, r:80000, tech:true, always:true, tr:2},
+  {n:'Rikki (Art / Location)', g:'Crew', b:ISL, r:80000, tech:true, always:true, tr:2},
+  {n:'Hildur (Production)', g:'Crew', b:HOFN, r:0, prod:true, always:true},
+  {n:'Margrét (Coordinator)', g:'Crew', b:ISL, r:0, prod:true, coord:true},
+  {n:'Heiðdís (Runner)', g:'Crew', b:ISL, r:55000, tech:true},
+  {n:'Julian (Focus puller)', g:'Crew', b:AB, r:85000, f:64667, tech:true},
+  {n:'Marta (Loader)', g:'Crew', b:AB, r:65000, f:100869, tech:true},
+  {n:'Halli (Key Grip)', g:'Crew', b:ISL, r:80000, tech:true},
+  {n:'Bjössi (Sound)', g:'Crew', b:ISL, r:85000, tech:true},
+  {n:'Frosti (Production Designer)', g:'Crew', b:ISL, r:85000, tech:true},
+  {n:'Árni (Art Director)', g:'Crew', b:AB, r:75000, f:120000, tech:true},
+  {n:'Sibba (Costume)', g:'Crew', b:ISL, r:65000, tech:true},
+  {n:'Geirþrúður (Costume)', g:'Crew', b:ISL, r:65000, tech:true},
+  {n:'Josephine (MU)', g:'Crew', b:ISL, r:70000, tech:true},
+  {n:'Salome (MU)', g:'Crew', b:ISL, r:60000, tech:true},
+  {n:'Birna (MU)', g:'Crew', b:ISL, r:55000, tech:true},
+  {n:'Nina Grønlund', g:'Crew', b:AB, r:0, f:120000, tech:true},
+  {n:'Katrine Tersgov', g:'Crew', b:AB, r:0, f:120000, tech:true},
+  {n:'Katrin Pors (Snowglobe)', g:'Crew', b:AB, r:0, f:120000, prod:true},
+];
+P.forEach((p,i)=>{p.id=i; p.sl=[];});
+
+const kr = n => Math.round(n).toLocaleString('en-US')+' ISK';
+const el = id => document.getElementById(id);
+const basedLabel = b => b===HOFN?'<span class="tag hofn">Höfn</span>': b===AB?'<span class="tag abroad">abroad</span>':'<span class="tag isl">Iceland</span>';
+
+// people matrix, tick per slot
+function renderPeople(){
+  const n=slotDays.length;
+  P.forEach(p=>{ p.sl=p.sl||[]; p.sl.length=n; for(let i=0;i<n;i++){ if(p.sl[i]==null) p.sl[i]=false; if(p.always) p.sl[i]=true; } });
+  const cols=`minmax(118px,1fr) ${'26px '.repeat(n)}96px`;
+  let h='';
+  ['Cast','Crew'].forEach(g=>{
+    h+=`<div class="grp">${g}</div>`;
+    h+=`<div class="mrow mhead" style="grid-template-columns:${cols}"><span></span>${slotDays.map((d,i)=>`<span class="mc">S${i+1}</span>`).join('')}<span class="mc" style="text-align:right">rate</span></div>`;
+    P.filter(p=>p.g===g).forEach(p=>{
+      const tags=`${basedLabel(p.b)}${p.always?'<span class="tag always">always</span>':''}${p.coord?' <small>+extra</small>':''}${p.free?' <small>free</small>':''}`;
+      h+=`<div class="mrow" style="grid-template-columns:${cols}">
+        <span class="mnm">${p.n} ${tags}</span>
+        ${slotDays.map((d,i)=>`<span class="mc"><input type="checkbox" class="scell" data-p="${p.id}" data-s="${i}" ${p.sl[i]?'checked':''} ${p.always?'disabled':''}></span>`).join('')}
+        <span class="mrateCell"><input class="rate" type="number" data-id="${p.id}" data-k="r" value="${p.r}">${(p.b===AB||p.f)?`<input class="rate" type="number" data-id="${p.id}" data-k="f" value="${p.f||0}" title="flight">`:''}${(p.n.startsWith('Hilmar')||p.n.startsWith('Rikki'))?`<input class="rate" type="number" data-id="${p.id}" data-k="tr" value="${p.tr!=null?p.tr:2}" title="travel days per slot">`:''}</span>
+      </div>`;
+    });
+  });
+  el('people').innerHTML=h;
+  el('people').querySelectorAll('.scell:not([disabled])').forEach(c=>c.addEventListener('change',e=>{P[+e.target.dataset.p].sl[+e.target.dataset.s]=e.target.checked;calc();}));
+  el('people').querySelectorAll('.rate').forEach(inp=>inp.addEventListener('input',e=>{P[+e.target.dataset.id][e.target.dataset.k]=+e.target.value||0;calc();}));
+}
+
+// other per slot (manual)
+const EX=[
+  {n:'Horses (Snæbjörg Guðmundsd.)',v:195000},
+  {n:'Other (whatever Hlynur wants)',v:0},
+];
+EX.forEach((e,i)=>{e.id=i;e.on=false;});
+el('extras').innerHTML = EX.map(e=>`<div class="prow">
+  <input type="checkbox" class="exchk" data-id="${e.id}">
+  <div class="nm">${e.n}</div>
+  <input class="rate" type="number" data-ex="${e.id}" value="${e.v}">
+</div>`).join('');
+document.querySelectorAll('.exchk').forEach(c=>c.addEventListener('change',e=>{EX[+e.target.dataset.id].on=e.target.checked;calc();}));
+document.querySelectorAll('[data-ex]').forEach(inp=>inp.addEventListener('input',e=>{EX[+e.target.dataset.ex].v=+e.target.value||0;calc();}));
+
+// wrap cost (one-off, set aside before shoot slots)
+const WRAP=[
+  {head:'Wrap: Costumes'},
+  {n:'Costumes personnel', d:12, c:2, r:65000},
+  {n:'Per diems', d:12, c:2, r:8000},
+  {n:'Accommodation', d:12, c:2, r:10000},
+  {n:'Car', d:12, c:1, r:20000},
+  {head:'Wrap: Location wrap'},
+  {n:'Rikki + Hilmar', d:15, c:2, r:80000},
+  {n:'Per diems', d:15, c:2, r:8000},
+  {n:'Accommodation', d:15, c:1, r:11000},
+  {n:'Car (2 weeks)', d:2, c:2, r:50000},
+  {head:'Art dept: Wall falls'},
+  {n:'Rikki', d:6, c:1, r:80000},
+  {n:'Frosti', d:4, c:1, r:85000},
+  {n:'Bibbi or Ásdís', d:4, c:1, r:70000},
+  {n:'Carpenter', d:2, c:2, r:80000},
+  {n:'Accommodation', d:18, c:1, r:10000},
+  {n:'Per diems', d:18, c:1, r:8000},
+  {n:'Cars', d:10, c:1, r:20000},
+  {head:'Art dept: House taken apart'},
+  {n:'Rikki', d:9, c:1, r:80000},
+  {n:'Rikki', d:9, c:1, r:80000},
+  {n:'Accommodation', d:9, c:1, r:11000},
+  {n:'Cars', d:9, c:2, r:10000},
+  {n:'Per diems', d:9, c:2, r:8000},
+  {head:'Art dept: Rest of house torn down'},
+  {n:'Hilmar', d:5, c:1, r:80000},
+  {n:'Rikki', d:5, c:1, r:80000},
+  {n:'Accommodation', d:5, c:1, r:11000},
+  {n:'Cars', d:9, c:2, r:20000},
+  {n:'Per diems', d:5, c:2, r:8000},
+  {head:'Art dept: Work in foundation'},
+  {n:'Rikki', d:3, c:1, r:80000},
+  {n:'Ásdís', d:4, c:1, r:70000},
+  {n:'Frosti', d:3, c:1, r:85000},
+  {n:'Accommodation', d:10, c:1, r:11000},
+  {n:'Cars', d:9, c:2, r:20000},
+  {n:'Per diems', d:10, c:1, r:8000},
+];
+function wrapLineTotal(w){ return w.head?0:((+w.d||0)*(+w.c||0)*(+w.r||0)); }
+function wrapSum(){ return WRAP.reduce((s,w)=>s+wrapLineTotal(w),0); }
+function renderWrap(){
+  const esc=s=>String(s||'').replace(/"/g,'&quot;');
+  const cols='1fr 60px 44px 96px 120px 24px';
+  let h=`<div class="prow" style="grid-template-columns:${cols};gap:6px;align-items:center;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--accent);font-weight:700">
+    <span>Item</span><span style="text-align:center">days</span><span style="text-align:center">×n</span><span style="text-align:right">rate</span><span style="text-align:right">total</span><span></span></div>`;
+  WRAP.forEach((w,i)=>{
+    if(w.head){ h+=`<div class="grp" style="margin:12px 0 2px">${esc(w.head)}</div>`; return; }
+    h+=`<div class="prow" style="grid-template-columns:${cols};gap:6px;align-items:center">
+      <input class="rate" type="text" data-wrn="${i}" value="${esc(w.n)}" style="width:100%;text-align:left">
+      <input class="rate" type="number" data-wrk="d" data-wr="${i}" value="${w.d}" style="width:100%;text-align:center">
+      <input class="rate" type="number" data-wrk="c" data-wr="${i}" value="${w.c}" style="width:100%;text-align:center">
+      <input class="rate" type="number" data-wrk="r" data-wr="${i}" value="${w.r}" style="width:100%">
+      <span class="amt" data-wrt="${i}">${kr(wrapLineTotal(w))}</span>
+      <button type="button" data-wrx="${i}" title="remove line" style="border:none;background:none;color:var(--bad);cursor:pointer;font-size:17px;font-weight:800;line-height:1;padding:0">×</button>
+    </div>`;
+  });
+  h+=`<button type="button" id="wrapAdd" style="margin-top:10px;font-size:13px;font-weight:700;color:var(--navy);background:#fff;border:1px dashed var(--gold);border-radius:8px;padding:7px 14px;cursor:pointer">+ Add line</button>`;
+  el('wraplist').innerHTML=h;
+  el('wraplist').querySelectorAll('input[data-wr]').forEach(inp=>inp.addEventListener('input',e=>{
+    const i=+e.target.dataset.wr, k=e.target.dataset.wrk; WRAP[i][k]=+e.target.value||0;
+    const t=el('wraplist').querySelector(`[data-wrt="${i}"]`); if(t) t.textContent=kr(wrapLineTotal(WRAP[i]));
+    calc();
+  }));
+  el('wraplist').querySelectorAll('[data-wrn]').forEach(inp=>inp.addEventListener('input',e=>{WRAP[+e.target.dataset.wrn].n=e.target.value;}));
+  el('wraplist').querySelectorAll('[data-wrx]').forEach(btn=>btn.addEventListener('click',e=>{WRAP.splice(+e.currentTarget.dataset.wrx,1);renderWrap();calc();}));
+  el('wrapAdd').addEventListener('click',()=>{WRAP.push({n:'New line',d:1,c:1,r:0});renderWrap();calc();});
+}
+renderWrap();
+
+// slots (variable length + background extras)
+let slotDays=[5], slotExN=[0], slotExD=[0];
+function renderSlots(){
+  const n=Math.max(1,+el('nslots').value||1);
+  const cd=slotDays.slice(), cn=slotExN.slice(), cdd=slotExD.slice();
+  slotDays=[]; slotExN=[]; slotExD=[];
+  for(let i=0;i<n;i++){ slotDays.push(cd[i]!=null?cd[i]:(cd[cd.length-1]||5)); slotExN.push(cn[i]!=null?cn[i]:0); slotExD.push(cdd[i]!=null?cdd[i]:0); }
+  el('slotList').innerHTML = slotDays.map((d,i)=>
+    `<div style="margin:8px 0;padding:6px 0;border-top:1px solid var(--line)">
+      <div class="daybox">
+        <span class="muted" style="min-width:52px;font-weight:700;color:var(--navy)">Slot ${i+1}</span>
+        <input type="number" class="sd" data-i="${i}" min="1" max="60" value="${d}" style="width:56px">
+        <input type="range" class="sdr" data-i="${i}" min="1" max="20" value="${Math.min(20,d)}">
+        <span class="muted">shoot days</span>
+      </div>
+      <div class="daybox" style="margin-top:4px">
+        <span class="muted" style="min-width:52px">Extras</span>
+        <input type="number" class="sxn" data-i="${i}" min="0" max="200" value="${slotExN[i]}" style="width:56px">
+        <span class="muted">extras for</span>
+        <input type="number" class="sxd" data-i="${i}" min="0" max="60" value="${slotExD[i]}" style="width:52px">
+        <span class="muted">days</span>
+      </div>
+    </div>`).join('');
+  const bind=(cls,arr,sync)=>el('slotList').querySelectorAll(cls).forEach(inp=>inp.addEventListener('input',e=>{
+    const i=+e.target.dataset.i; arr[i]=+e.target.value||0;
+    if(sync){ const r=el('slotList').querySelector(`.sdr[data-i="${i}"]`); if(r) r.value=Math.min(20,slotDays[i]); }
+    calc();
+  }));
+  bind('.sd',slotDays,true); bind('.sxn',slotExN,false); bind('.sxd',slotExD,false);
+  el('slotList').querySelectorAll('.sdr').forEach(inp=>inp.addEventListener('input',e=>{
+    const i=+e.target.dataset.i; slotDays[i]=+e.target.value||0;
+    const nb=el('slotList').querySelector(`.sd[data-i="${i}"]`); if(nb) nb.value=slotDays[i]; calc();
+  }));
+}
+el('nslots').addEventListener('input',()=>{renderSlots();renderPeople();calc();});
+el('useAdmin').addEventListener('change',calc);
+['a_travprep','a_coord','a_perdiem','a_cookmax','a_cookday','a_meals','a_food','a_acc','a_extra','a_car','a_fuel','a_grip','a_equip','a_extrapay','a_film','a_budget','a_contingency']
+  .forEach(id=>el(id).addEventListener('input',calc));
+
+const CATS=[
+  {key:'laun',label:'Wages (incl. prep, travel, extra)',c:'var(--c-laun)'},
+  {key:'gist',label:'Accommodation',c:'var(--c-gist)'},
+  {key:'perd',label:'Per diem',c:'var(--c-perd)'},
+  {key:'matur',label:'Cook &amp; food',c:'var(--c-matur)'},
+  {key:'flug',label:'Flights',c:'var(--c-flug)'},
+  {key:'bila',label:'Car rental &amp; fuel',c:'var(--c-bila)'},
+  {key:'film',label:'Film shipping',c:'var(--c-film)'},
+  {key:'annad',label:'Equipment, grip, extras etc.',c:'var(--c-annad)'},
+];
+
+function calc(){
+  const K={
+    travPrep:+el('a_travprep').value||0, coordM:+el('a_coord').value||0,
+    perdiem:+el('a_perdiem').value||0, accN:+el('a_acc').value||0, extraN:+el('a_extra').value||0,
+    cookDay:+el('a_cookday').value||0, mealsN:+el('a_meals').value||0, food:+el('a_food').value||0
+  };
+  const cookmax=+el('a_cookmax').value||0, carCost=+el('a_car').value||0, film=+el('a_film').value||0, budget=+el('a_budget').value||0;
+  const fuelDay=+el('a_fuel').value||0, gripDay=+el('a_grip').value||0, equipDay=+el('a_equip').value||0, extraPay=+el('a_extrapay').value||0;
+  const exMoney=EX.filter(x=>x.on).reduce((s,x)=>s+x.v,0);
+
+  let tot={laun:0,gist:0,perd:0,matur:0,flug:0,bila:0,film:0,annad:0};
+  const persTot={}; const slotCosts=[]; let totalDays=0, totalCars=0;
+  const baseNames=new Set(), autoNames=new Set(), unionNames=new Set();
+  const slotInfo=[]; let anyPeople=false;
+
+  slotDays.forEach((d,si)=>{
+    const base=P.filter(p=>p.always || p.sl[si]);
+    base.forEach(p=>baseNames.add(p.n));
+    let working=base.slice();
+    const inW=name=>working.some(p=>p.n.startsWith(name));
+    const ensure=name=>{ if(!inW(name)){ const q=P.find(p=>p.n.startsWith(name)); if(q){working.push(q);autoNames.add(q.n);} } };
+    // dependency rules (per slot)
+    if(base.some(p=>p.principal) && !working.some(p=>p.prod)) ensure('Margrét');
+    if(base.some(p=>p.n.startsWith('Kristine')||p.n.startsWith('Ída'))) ensure('Josephine');
+    if(base.filter(p=>p.g==='Cast').length>3) ensure('Sibba');
+    if(working.length) anyPeople=true;
+
+    const cook=working.length>cookmax;                                  // cook if group (crew+cast) > threshold
+    const nonH=working.filter(p=>p.b!==HOFN);
+    const cars=Math.ceil(nonH.length/2);
+    let slot=0;
+    working.forEach(p=>{
+      unionNames.add(p.n);
+      const isCast=p.g==='Cast';
+      const isHR=p.n.startsWith('Hilmar')||p.n.startsWith('Rikki');
+      // travel + prep days per slot: Hilmar/Rikki use their own editable value (default 2);
+      // other non-Höfn crew get the shared travel+prep; everyone else 0
+      const travPrep = isHR ? (p.tr!=null?+p.tr:2) : ((!isCast && p.b!==HOFN)?K.travPrep:0);
+      const paidDays=d+travPrep+(p.coord?K.coordM*d:0);
+      let laun=p.r*paidDays;
+      let gist=p.b!==HOFN?K.accN*(paidDays+K.extraN):0;                 // nights = person's days + extra night
+      let perd=K.perdiem*(travPrep+(cook?0:d));
+      let meals=cook?K.food*K.mealsN*d:0;
+      let flug=(p.f||0);
+      if(p.free){ laun=gist=perd=meals=flug=0; }                        // Hlynur: always present, costs nothing
+      const sum=laun+gist+perd+meals+flug;
+      tot.laun+=laun;tot.gist+=gist;tot.perd+=perd;tot.matur+=meals;tot.flug+=flug; slot+=sum;
+      const a=persTot[p.n]||(persTot[p.n]={days:0,laun:0,gist:0,mat:0,flug:0,sum:0});
+      a.days+=paidDays;a.laun+=laun;a.gist+=gist;a.mat+=perd+meals;a.flug+=flug;a.sum+=sum;
+    });
+    const cookWage=cook?K.cookDay*d:0; tot.matur+=cookWage;
+    const carRent=cars*carCost, fuel=cars*d*fuelDay;
+    const grip=working.length?gripDay*d:0;
+    const equip=working.length?equipDay*d:0;
+    const extrasBg=slotExN[si]*extraPay*slotExD[si];
+    const fl=working.length?film:0, exM=working.length?exMoney:0;
+    tot.bila+=carRent+fuel; tot.film+=fl; tot.annad+=grip+equip+extrasBg+exM;
+    slot+=cookWage+carRent+fuel+fl+grip+equip+extrasBg+exM;
+    slotCosts.push({d,cost:slot,n:working.length,cook}); totalDays+=d; totalCars+=cars;
+    slotInfo.push(`Slot ${si+1}: ${working.length} people${cook?' · cook':' · per diem'}`);
+  });
+
+  const grand=tot.laun+tot.gist+tot.perd+tot.matur+tot.flug+tot.bila+tot.film+tot.annad;
+
+  el('totalKr').textContent = kr(grand);
+  el('perDay').textContent = anyPeople
+    ? `${slotDays.length} slot(s) (${slotDays.join(', ')} days) · ${unionNames.size} people total`
+    : 'Tick people for each slot (S1, S2 …) to start.';
+  el('slotCosts').innerHTML = anyPeople
+    ? slotCosts.map((s,i)=>`Slot ${i+1} (${s.d}d, ${s.n} people): <b>${kr(s.cost)}</b>`).join('  ·  ') : '';
+  el('cookState').textContent = anyPeople ? slotInfo.join('   ·   ') : 'Tick people for each slot.';
+
+  // wrap (one-off) reduces the budget available for shoot slots
+  const CONTINGENCY=+el('a_contingency').value||0;   // extra contingency that can be added on top (editable)
+  const useCont=el('useAdmin').checked;       // checked = add contingency on top; unchecked = don't add
+  const wrapTotal=wrapSum();
+  const contAdd=useCont?CONTINGENCY:0;
+  const shootBudget=budget-wrapTotal+contAdd;
+  el('wrapTotal').textContent=kr(wrapTotal);
+  el('wrapBudget').textContent=kr(budget);
+  el('wrapAdmin').textContent=useCont?('+ '+kr(CONTINGENCY)):('not added ('+kr(CONTINGENCY)+')');
+  el('adminLabel').textContent=useCont?'Contingency (added to budget)':'Contingency (available, not added)';
+  el('shootBudgetLabel').textContent=useCont?'Left for shoot slots (budget − wrap + contingency)':'Left for shoot slots (budget − wrap)';
+  el('wrapShootBudget').textContent=kr(shootBudget);
+  el('adminHint').textContent=useCont
+    ? ('Contingency '+kr(CONTINGENCY)+' is added to the shoot budget')
+    : ('Tick to add contingency '+kr(CONTINGENCY));
+
+  const pct = shootBudget>0? Math.min(100, grand/shootBudget*100):0;
+  const over = grand>shootBudget;
+  el('budgetBar').innerHTML = `<span style="width:${pct}%;background:${over?'var(--bad)':'var(--ok)'}"></span>`;
+  el('budgetPct').textContent = shootBudget>0? (grand/shootBudget*100).toFixed(1)+'%':'';
+  el('budgetUsed').textContent = 'Used: '+kr(grand);
+  el('budgetLeft').textContent = (over?'Over: ':'Left: ')+kr(Math.abs(shootBudget-grand));
+  el('kSlots').textContent = (totalDays>0)? kr(grand/totalDays) : '-';
+  el('kPeople').textContent = unionNames.size;
+  el('kCars').textContent = totalCars;
+
+  let b='';
+  const autoList=[...autoNames].filter(n=>!baseNames.has(n));
+  if(autoList.length) b+=`<div class="banner warn">Auto-added (per rules): ${autoList.join(', ')}.</div>`;
+  if(over) b+=`<div class="banner bad">⚠ This is ${kr(grand-shootBudget)} over the shoot-slot budget.</div>`;
+  el('banners').innerHTML=b;
+
+  const max=Math.max(grand,1);
+  el('breakdown').innerHTML = CATS.map(c=>{
+    const v=tot[c.key]; const w=v/max*100;
+    return `<div class="brkrow"><span><span class="swatch" style="background:${c.c}"></span>${c.label}</span>
+      <span class="brkbar"><span style="width:${w}%;background:${c.c}"></span></span>
+      <span class="amt">${kr(v)}</span></div>`;
+  }).join('') + `<div class="brkrow" style="margin-top:8px;font-weight:800;color:var(--navy)"><span>Total (all slots)</span><span></span><span class="amt">${kr(grand)}</span></div>`;
+
+  const rows=Object.entries(persTot).map(([n,a])=>({n,...a})).sort((a,b)=>b.sum-a.sum);
+  el('ppl').querySelector('tbody').innerHTML = rows.map(r=>{
+    const nm=r.n+((autoNames.has(r.n)&&!baseNames.has(r.n))?' (auto)':'');
+    return `<tr><td>${nm}</td><td>${r.days}</td><td>${kr(r.laun)}</td><td>${kr(r.gist)}</td><td>${kr(r.mat)}</td><td>${r.flug?kr(r.flug):'-'}</td><td><b>${kr(r.sum)}</b></td></tr>`;
+  }).join('') || `<tr><td colspan="7" class="muted">No people selected yet.</td></tr>`;
+  el('pplNote').textContent = anyPeople? `Car rental + fuel (${totalCars} cars total), grip, equipment, film shipping and extras are shared per-slot items. “Food/PD” = per diem + food. Figures are the sum of all slots.` : '';
+}
+renderSlots();
+renderPeople();
+calc();
+</script>
+</body>
+</html>
